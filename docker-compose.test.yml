@@ -1,0 +1,28 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: medgrind_mongo_test
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_test_data:/data/db
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: medgrind_server_test
+    env_file:
+      - ./server/.env.test
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/medgrind_test
+      - NODE_ENV=test
+    ports:
+      - "5001:5000"
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_test_data:
